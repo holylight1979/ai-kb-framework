@@ -1,0 +1,116 @@
+{
+  "_說明": "擴充套件設定檔骨架 — 所有欄位皆已列出，依需求填寫或留空",
+
+  "name": "{extension-name}",
+  "version": "1.0",
+  "description": "{一句話描述此擴充套件的功能}",
+
+  "keywords": {
+    "_說明_triggers": "觸發此擴充套件的關鍵詞，支援中英文混用",
+    "triggers": ["{觸發詞1}", "{觸發詞2}"],
+
+    "_說明_file_patterns": "符合這些 glob 模式的檔案會啟動此擴充套件",
+    "file_patterns": ["*.{ext}"]
+  },
+
+  "execution": {
+    "_說明_mode": "執行模式: standalone(獨立) / pipeline(管線) / hook(掛鉤) / parallel(平行)",
+
+    "_範例_standalone": "獨立執行，不依賴其他擴充套件的輸出",
+    "_範例_pipeline": "接收上游擴充套件的輸出作為輸入，結果傳給下游",
+    "_範例_hook": "在特定事件（如檔案儲存、提交前）自動觸發",
+    "_範例_parallel": "與其他擴充套件平行執行，最後合併結果",
+
+    "mode": "standalone",
+
+    "_說明_priority": "優先順序，數字越小越先執行（1-1000）",
+    "priority": 100,
+
+    "_說明_depends_on": "必須先完成的擴充套件名稱列表",
+    "depends_on": [],
+
+    "_說明_can_parallel_with": "可平行執行的擴充套件名稱列表",
+    "can_parallel_with": [],
+
+    "_說明_output_type": "輸出類型: report(報告) / patch(修改建議) / transform(直接變更) / data(結構化資料)",
+    "output_type": "report"
+  },
+
+  "workflows": {
+    "_說明_default": "預設工作流程檔案路徑（相對於擴充套件目錄）",
+    "default": "workflows/{default-workflow}.md",
+
+    "_說明_routes": "條件式路由：依據輸入特徵選擇不同工作流程",
+    "routes": [
+      {
+        "_範例": "此為範例路由，正式使用時請替換",
+        "condition": "{條件表達式}",
+        "workflow": "workflows/{alternative-workflow}.md"
+      }
+    ]
+  },
+
+  "classifier": {
+    "_說明_tags": "分類器標籤：掃描檔案時自動偵測並標記的特徵",
+    "tags": [
+      "{TAG_NAME_1}",
+      "{TAG_NAME_2}"
+    ],
+
+    "_說明_risk_rules": "風險等級規則：依據標籤或指標判定風險等級",
+    "risk_rules": [
+      {
+        "_說明": "預設風險等級，無其他規則匹配時使用",
+        "default": "LOW"
+      },
+      {
+        "_範例": "此為範例規則，正式使用時請替換",
+        "condition": "{tag_count} > 5",
+        "level": "MEDIUM"
+      }
+    ]
+  },
+
+  "detector": {
+    "_說明": "模式偵測器：以正則表達式偵測特定程式碼模式",
+    "patterns": [
+      {
+        "_範例": "此為範例模式，正式使用時請替換",
+        "name": "{pattern-name}",
+        "regex": "{正則表達式}",
+        "severity": "WARNING",
+        "message": "{偵測到此模式時的提示訊息}"
+      }
+    ]
+  },
+
+  "error_categories": [
+    {
+      "_範例": "此為範例分類，正式使用時請替換",
+      "name": "{CATEGORY_NAME}",
+      "description": "{分類說明}",
+      "severity_range": ["INFO", "CRITICAL"]
+    }
+  ],
+
+  "verification": {
+    "_說明_build_command": "建置命令，null 表示不需要建置",
+    "build_command": null,
+
+    "_說明_verify_commands": "驗證命令列表，依序執行",
+    "verify_commands": [],
+
+    "_說明_batch_strategy": "批次策略：依風險等級決定每批處理的項目數",
+    "batch_strategy": {
+      "LOW": 10,
+      "MEDIUM": 3,
+      "HIGH": 1,
+      "CRITICAL": 1
+    }
+  },
+
+  "iron_rules": [
+    "{不可違反的鐵律規則 1}",
+    "{不可違反的鐵律規則 2}"
+  ]
+}

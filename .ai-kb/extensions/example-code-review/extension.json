@@ -1,0 +1,121 @@
+{
+  "name": "example-code-review",
+  "version": "1.0",
+  "description": "通用程式碼審查擴充套件，自動掃描並報告程式碼品質問題",
+
+  "keywords": {
+    "triggers": ["review", "審查", "code review", "CR", "檢查程式碼"],
+    "file_patterns": ["*.py", "*.js", "*.ts", "*.cs", "*.java", "*.go"]
+  },
+
+  "execution": {
+    "mode": "standalone",
+    "priority": 100,
+    "depends_on": [],
+    "can_parallel_with": [],
+    "output_type": "report"
+  },
+
+  "workflows": {
+    "default": "workflows/review-workflow.md",
+    "routes": [
+      {
+        "condition": "risk_level == CRITICAL",
+        "workflow": "workflows/review-workflow.md"
+      }
+    ]
+  },
+
+  "classifier": {
+    "tags": [
+      "HAS_FUNCTION",
+      "HAS_CLASS",
+      "HAS_TODO",
+      "HAS_EXCEPTION_HANDLING",
+      "HAS_IO"
+    ],
+    "risk_rules": [
+      { "default": "LOW" },
+      { "condition": "line_count > 300", "level": "MEDIUM" },
+      { "condition": "line_count > 800", "level": "HIGH" },
+      { "condition": "tag_count >= 4", "level": "MEDIUM" },
+      { "condition": "tag_count >= 4 AND line_count > 500", "level": "HIGH" },
+      { "condition": "HAS_IO AND HAS_EXCEPTION_HANDLING == false", "level": "CRITICAL" }
+    ]
+  },
+
+  "detector": {
+    "patterns": [
+      {
+        "name": "eval-usage",
+        "regex": "\\beval\\s*\\(",
+        "severity": "CRITICAL",
+        "message": "偵測到 eval() 呼叫 — 可能造成任意程式碼執行漏洞"
+      },
+      {
+        "name": "hardcoded-secret",
+        "regex": "(password|secret|api_key|token)\\s*=\\s*[\"'][^\"']+[\"']",
+        "severity": "CRITICAL",
+        "message": "偵測到硬編碼的機密資訊 — 應改用環境變數或密鑰管理服務"
+      },
+      {
+        "name": "sql-injection",
+        "regex": "(execute|query)\\s*\\(\\s*[\"'].*(%s|\\+|\\{|\\$).*[\"']",
+        "severity": "CRITICAL",
+        "message": "偵測到潛在 SQL 注入風險 — 應使用參數化查詢"
+      },
+      {
+        "name": "todo-fixme",
+        "regex": "(TODO|FIXME|HACK|XXX)\\b",
+        "severity": "INFO",
+        "message": "偵測到待處理標記 — 確認是否仍需處理"
+      },
+      {
+        "name": "empty-catch",
+        "regex": "catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}",
+        "severity": "ERROR",
+        "message": "偵測到空的例外捕獲區塊 — 至少應記錄錯誤訊息"
+      }
+    ]
+  },
+
+  "error_categories": [
+    {
+      "name": "STYLE",
+      "description": "程式碼風格問題：命名慣例、格式化、註解品質",
+      "severity_range": ["INFO", "WARNING"]
+    },
+    {
+      "name": "LOGIC",
+      "description": "邏輯錯誤：錯誤的條件判斷、邊界情況未處理、演算法錯誤",
+      "severity_range": ["WARNING", "ERROR"]
+    },
+    {
+      "name": "SECURITY",
+      "description": "安全性漏洞：注入攻擊、機密外洩、權限問題",
+      "severity_range": ["ERROR", "CRITICAL"]
+    }
+  ],
+
+  "verification": {
+    "build_command": null,
+    "verify_commands": [
+      "grep -rn 'eval(' {target_file}",
+      "grep -rn 'password.*=' {target_file}",
+      "wc -l {target_file}"
+    ],
+    "batch_strategy": {
+      "LOW": 10,
+      "MEDIUM": 3,
+      "HIGH": 1,
+      "CRITICAL": 1
+    }
+  },
+
+  "iron_rules": [
+    "審查前必須先完整讀取目標檔案，不得僅憑檔名或片段推斷",
+    "審查深度必須依據分類器判定的風險等級決定，不得一律淺層掃描",
+    "CRITICAL 等級的發現必須逐項個別驗證，不得批次略過",
+    "安全性問題一律標記為 ERROR 以上，不得降級為 INFO 或 WARNING"
+  ]
+}

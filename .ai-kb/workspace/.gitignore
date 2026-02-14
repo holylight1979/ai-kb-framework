@@ -1,0 +1,6 @@
+# Workspace temp files (generated at runtime)
+session/*
+staging/*
+reports/*
+benchmarks/*
+!**/.gitkeep
